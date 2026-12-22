@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // EXCLUSIVAMENTE para homologação com dados fictícios.
+    // Acesso público às coleções especificadas até 21/01/2027 (UTC).
+    // NÃO publique em base institucional com dados reais.
+    function testeTemporario() {
+      return request.time < timestamp.date(2027, 1, 21);
+    }
+    match /fiscals/{id} {
+      allow read, create, update: if testeTemporario();
+      allow delete: if false;
+    }
+    match /processes/{id} {
+      allow read, create, update, delete: if testeTemporario();
+    }
+    match /history/{id} {
+      allow read, create: if testeTemporario();
+      allow update, delete: if false;
+    }
+    match /distributionMeta/state {
+      allow read, create, update: if testeTemporario();
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
