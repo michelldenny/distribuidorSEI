@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /fiscals/{id} {
+      allow read, create, update: if isAdmin();
+      allow delete: if false;
+    }
+    match /processes/{id} {
+      allow read, create, update, delete: if isAdmin();
+    }
+    match /history/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+    match /distributionMeta/state {
+      allow read, create, update: if isAdmin();
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
